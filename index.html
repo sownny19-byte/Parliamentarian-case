@@ -574,7 +574,7 @@
     <div id="festivalOverlay" class="fixed inset-0 pointer-events-none z-20 overflow-hidden hidden" aria-hidden="true"></div>
 
     <!-- ==================== 1. 登入畫面 (Login Screen) ==================== -->
-    <div id="loginScreen" class="theme-login-bg min-h-screen flex items-center justify-center p-4 relative hidden">
+    <div id="loginScreen" class="theme-login-bg min-h-screen flex items-center justify-center p-4 relative">
         <!-- 登入畫面右上角主題配色切換器 -->
         <div class="fixed top-4 right-4 z-40 max-w-[calc(100vw-2rem)] flex items-center gap-2 bg-white/15 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/25 text-white shadow-lg">
             <i class="fa-solid fa-palette text-amber-300 text-xs"></i>
@@ -625,7 +625,7 @@
     </div>
 
     <!-- ==================== 2. 主系統畫面 (Main App Screen) ==================== -->
-    <div id="mainAppScreen" class="flex-1 flex flex-col">
+    <div id="mainAppScreen" class="hidden flex-1 flex flex-col">
         <!-- 頂部導覽列 -->
         <header class="theme-header text-white shadow-md sticky top-0 z-30">
             <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -2235,7 +2235,7 @@ R-1150604-0234</td>
     </div>
 
     <!-- ==================== 彈跳視窗 2：案件辦理填報 / 多層級審查 / 研考 / 主席裁示 ==================== -->
-    <div id="workflowModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4 z-50 flex">
+    <div id="workflowModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[94vh] flex flex-col overflow-hidden">
             <!-- 視窗標題 -->
             <div class="theme-header px-5 py-3.5 text-white flex items-center justify-between">
@@ -5962,6 +5962,15 @@ R-1150604-0234</td>
 
         // 17. 頁面載入啟動
         function bootstrapApp() {
+            currentUser = null;
+            document.getElementById('loginScreen')?.classList.remove('hidden');
+            document.getElementById('mainAppScreen')?.classList.add('hidden');
+            closeWorkflowModal();
+            closeCaseFormModal();
+            closeBatchReviewModal();
+            closeUserFormModal();
+            closeCustomConfirmModal();
+
             initThemeSelector();
             loadLocalData();
             cases.forEach(c => syncCaseMasterFromAssignees(c));
@@ -5976,5 +5985,4 @@ R-1150604-0234</td>
         }
     </script>
 
-</body>
-</html>
+</body></html>
