@@ -2099,7 +2099,7 @@ R-1150604-0234</td>
                     <div class="flex flex-wrap items-center gap-3">
                         <div class="flex items-center gap-2">
                             <label class="text-xs font-bold text-slate-700">開會時間：</label>
-                            <input type="text" id="summaryMeetingDateInput" value="115年12月30日" oninput="renderOfficialSummaryPreview()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-800 focus:border-emerald-600 outline-none w-40">
+                            <input type="text" id="summaryMeetingDateInput" value="115年12月30日" oninput="renderOfficialSummaryPreview()" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-800 focus:border-emerald-600 outline-none w-36">
                         </div>
                         <div class="flex items-center gap-2">
                             <label class="text-xs font-bold text-slate-700">篩選科室：</label>
@@ -2112,6 +2112,14 @@ R-1150604-0234</td>
                                 <option value="公共運輸科">公共運輸科</option>
                             </select>
                         </div>
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[11px]"></i>
+                            <input type="text" id="summaryKeywordInput" oninput="renderOfficialSummaryPreview()" placeholder="搜尋列管編號/議員/議題..." class="pl-7 pr-2.5 py-1.5 rounded-xl border border-slate-300 text-xs bg-white focus:border-emerald-600 outline-none w-44">
+                        </div>
+                        <label class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-700 bg-rose-50 px-2.5 py-1.5 rounded-xl border border-rose-200 cursor-pointer select-none">
+                            <input type="checkbox" id="summaryOnlyRecommendClose" onchange="renderOfficialSummaryPreview()" class="rounded border-rose-400 text-rose-600 cursor-pointer">
+                            <span>僅顯示建請解列</span>
+                        </label>
                         <span class="text-[11px] text-slate-500">
                             <i class="fa-solid fa-hand-pointer text-emerald-600"></i> 點擊最右側「提會討論」儲存格可直接切換 <strong class="text-amber-600">V</strong> 標記
                         </span>
@@ -2312,8 +2320,8 @@ R-1150604-0234</td>
                                 <input type="text" id="inspDate" oninput="autoGenerateInspectionResolution()" placeholder="例如：115.09.01" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-mono">
                             </div>
                             <div>
-                                <label class="block font-bold text-slate-700 mb-1">會勘記錄文號 <span class="text-rose-600">*</span> <span class="text-[11px] font-normal text-blue-600">（自動顯示於辦理情形末行）</span></label>
-                                <input type="text" id="inspDocNo" placeholder="例如：115年9月10日桃交工字第1150072809號" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                                <label class="block font-bold text-slate-700 mb-1">會勘記錄文號 <span class="text-rose-600">*</span> <span class="text-[11px] font-normal text-blue-600">（自動加括號顯示於決議事項及辦理情形末行）</span></label>
+                                <input type="text" id="inspDocNo" oninput="syncResolutionEditorFooterLines()" placeholder="例如：115年9月10日桃交工字第1150072809號" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
                             </div>
                         </div>
 
@@ -2357,9 +2365,9 @@ R-1150604-0234</td>
                             <!-- 股長、科技正/科長專屬「建請解列」勾選區 -->
                             <div id="inspRecommendCloseRow" class="sm:col-span-3 pt-2.5 mt-1 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
                                 <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-                                    <input type="checkbox" id="inspRecommendCloseCheckbox" class="w-4 h-4 rounded border-rose-400 text-rose-600 focus:ring-rose-500 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" disabled="">
+                                    <input type="checkbox" id="inspRecommendCloseCheckbox" onchange="syncResolutionEditorFooterLines()" class="w-4 h-4 rounded border-rose-400 text-rose-600 focus:ring-rose-500 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed" disabled="">
                                     <span class="font-bold text-rose-700">建請解列</span>
-                                    <span class="text-[11px] text-slate-500">（勾選後於辦理情形末行自動生成紅粗體 <strong class="text-rose-600">(建請解列)</strong>，會勘紀錄文號顯示於其下一行）</span>
+                                    <span class="text-[11px] text-slate-500">（勾選後於決議事項及辦理情形末行自動生成紅粗體 <strong class="text-rose-600">(建請解列)</strong>，會勘紀錄文號顯示於其下一行）</span>
                                 </label>
                                 <span id="inspRecommendCloseHint" class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">僅股長、科技正/科長可勾選</span>
                             </div>
@@ -2698,6 +2706,12 @@ R-1150604-0234</td>
             : (typeof __app_id !== 'undefined' ? __app_id : 'councilor-case-system');
 
         // 暴露雲端同步介面供主程式呼叫
+        window.localCaseMutationTimestamps = window.localCaseMutationTimestamps || {};
+        window.markCaseLocalMutated = function (caseId) {
+            if (!caseId) return;
+            window.localCaseMutationTimestamps[caseId] = Date.now();
+        };
+
         window.cloudStore = {
             enabled: false,
             db: null,
@@ -2706,12 +2720,18 @@ R-1150604-0234</td>
             authBypassed: false,
             lastError: '',
             syncCase: async function (caseObj) {
+                if (!caseObj || !caseObj.id) return;
+                caseObj.updatedAt = Date.now();
+                window.markCaseLocalMutated(caseObj.id);
                 if (!this.enabled || !this.db) return;
                 try {
                     const ref = doc(this.db, 'artifacts', appId, 'public', 'data', 'cases', caseObj.id);
                     await setDoc(ref, JSON.parse(JSON.stringify(caseObj)));
                 } catch (err) {
-                    console.warn('雲端同步案件失敗:', err.code || err.message);
+                    console.warn('雲端同步案件失敗（保留本機最新狀態）:', err.code || err.message);
+                    if (typeof showToast === 'function') {
+                        showToast(`已儲存至本機，但雲端寫入受限（${err.code || err.message}），請檢查 Firestore 規則`, 'warning');
+                    }
                 }
             },
             removeCase: async function (caseId) {
@@ -2905,7 +2925,6 @@ R-1150604-0234</td>
         }
 
         function saveLocalData() {
-            if (window.cloudStore && window.cloudStore.enabled) return;
             try {
                 localStorage.setItem(LOCAL_STORAGE_CASES_KEY, JSON.stringify(cases));
                 localStorage.setItem(LOCAL_STORAGE_USERS_KEY, JSON.stringify(users));
@@ -2915,7 +2934,6 @@ R-1150604-0234</td>
         }
 
         function loadLocalData() {
-            if (window.cloudStore && window.cloudStore.enabled) return;
             try {
                 const savedUsers = localStorage.getItem(LOCAL_STORAGE_USERS_KEY);
                 if (savedUsers) {
@@ -3578,9 +3596,33 @@ R-1150604-0234</td>
         };
 
         window.applyCloudCases = function (cloudCases) {
-            cases = cloudCases;
+            const now = Date.now();
+            const merged = cloudCases.map(cc => {
+                const localMatch = Array.isArray(cases) ? cases.find(lc => lc.id === cc.id) : null;
+                if (!localMatch) return cc;
+                const mutatedAt = (window.localCaseMutationTimestamps && window.localCaseMutationTimestamps[cc.id]) || 0;
+                const localUpdatedAt = localMatch.updatedAt || mutatedAt || 0;
+                const cloudUpdatedAt = cc.updatedAt || 0;
+                const localHistLen = Array.isArray(localMatch.history) ? localMatch.history.length : 0;
+                const cloudHistLen = Array.isArray(cc.history) ? cc.history.length : 0;
+                // 若本機資料較新（例如剛勾選建請解列、暫存或雲端寫入受限時），保留本機最新狀態不被舊雲端快照覆蓋
+                if ((now - mutatedAt < 30000) || localUpdatedAt > cloudUpdatedAt || localHistLen > cloudHistLen) {
+                    return localMatch;
+                }
+                return cc;
+            });
+            // 保留僅存在於本機的案件（避免雲端寫入延遲或權限受限時遺失）
+            if (Array.isArray(cases)) {
+                cases.forEach(lc => {
+                    if (!merged.some(mc => mc.id === lc.id)) {
+                        merged.unshift(lc);
+                    }
+                });
+            }
+            cases = merged;
             cases.forEach(c => syncCaseMasterFromAssignees(c));
             window.cases = cases;
+            saveLocalData();
             if (currentUser) {
                 if (currentMainTab === 'active' || currentMainTab === 'closed') renderCasesTable();
                 if (currentMainTab === 'summary') renderOfficialSummaryPreview();
@@ -4020,46 +4062,136 @@ R-1150604-0234</td>
             }).join('');
         }
 
-        // 9. 組合辦理情形 HTML 摘要 (含紅粗體重點、建請解列、會勘紀錄文號自動附加)
-        function buildSingleAssigneeWorkHtml(a) {
+        // 9. 組合辦理情形 HTML 摘要 (含紅粗體重點、建請解列、會勘紀錄文號自動附加括號)
+        function isAssigneeRecommendClose(a, parentCase = null) {
+            const wd = (a && a.workData) || {};
+            if (wd.inspRecommendClose) return true;
+            if (parentCase && getCaseAssignees(parentCase).length <= 1 && parentCase.workData && parentCase.workData.inspRecommendClose) {
+                return true;
+            }
+            return false;
+        }
+
+        function isCaseRecommendClose(c) {
+            if (!c) return false;
+            return getCaseAssignees(c).some(a => isAssigneeRecommendClose(a, c)) || Boolean(c.workData && c.workData.inspRecommendClose);
+        }
+
+        // 統一移除自動頁尾容器、(建請解列) 標記與多餘空白換行
+        function stripFooterTagsFromHtml(htmlStr) {
+            if (!htmlStr) return '';
+            const temp = document.createElement('div');
+            temp.innerHTML = String(htmlStr);
+            temp.querySelectorAll('[data-auto-footer="1"]').forEach(el => el.remove());
+            let cleaned = temp.innerHTML;
+            cleaned = cleaned
+                .replace(/(?:<br\s*\/?>|\s|<div>\s*|<p>\s*)*<(?:strong|b|span)[^>]*>\s*[（(]建請解列[）)]\s*<\/(?:strong|b|span)>(?:\s*<\/div>|\s*<\/p>)*/gi, '')
+                .replace(/(?:<br\s*\/?>|\s|<div>\s*|<p>\s*)*[（(]建請解列[）)](?:\s*<\/div>|\s*<\/p>)*/g, '')
+                .replace(/(?:<br\s*\/?>|\s|<div><br\s*\/?><\/div>|<p><br\s*\/?><\/p>)+$/gi, '')
+                .trim();
+            return cleaned;
+        }
+
+        // 從既有匯入內文抽離末行括號文號（支援 <br>、\n、<div>、<p>）
+        function extractTrailingDocNoFromHtml(htmlStr, knownDocNo = '') {
+            const cleaned = stripFooterTagsFromHtml(htmlStr);
+            const normalizedKnown = String(knownDocNo || '').trim().replace(/^[（(]+|[）)]+$/g, '');
+
+            // 若已知文號，先移除末行相同括號文號避免重複
+            if (normalizedKnown) {
+                const escapedKnown = normalizedKnown.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const knownRegex = new RegExp(`(?:<br\\s*\\/?>|\\n|<div[^>]*>|<p[^>]*>)+\\s*[（(]${escapedKnown}[）)]\\s*(?:<\\/div>|<\\/p>)*\\s*$`, 'i');
+                if (knownRegex.test(cleaned)) {
+                    return {
+                        bodyHtml: cleaned.replace(knownRegex, '').replace(/(?:<br\s*\/?>|\s)+$/gi, '').trim(),
+                        docNo: normalizedKnown
+                    };
+                }
+            }
+
+            // 支援抽取末行以「號」結尾之括號公文文號
+            const match = cleaned.match(/(?:<br\s*\/?>|\n|<div[^>]*>|<p[^>]*>)+\s*[（(]([^()（）\n<>]*號)[）)]\s*(?:<\/div>|<\/p>)*\s*$/i);
+            if (match) {
+                return {
+                    bodyHtml: cleaned.slice(0, match.index).replace(/(?:<br\s*\/?>|\s)+$/gi, '').trim(),
+                    docNo: match[1].trim()
+                };
+            }
+            return { bodyHtml: cleaned, docNo: '' };
+        }
+
+        // 統一產生頁尾 HTML（紅粗體「(建請解列)」+ 下一行「(會勘紀錄文號)」）
+        function buildInspectionFooterLines(recClose, docNo) {
+            const lines = [];
+            if (recClose) {
+                lines.push(`<strong style="color:#dc2626;font-weight:bold;">(建請解列)</strong>`);
+            }
+            const cleanDocNo = String(docNo || '').trim().replace(/^[（(]+|[）)]+$/g, '');
+            if (cleanDocNo) {
+                lines.push(`(${escapeHtml(cleanDocNo)})`);
+            }
+            return lines;
+        }
+
+        function buildSingleAssigneeWorkHtml(a, parentCase = null) {
             const wd = a.workData || {};
+            const recClose = isAssigneeRecommendClose(a, parentCase);
+
             if (a.workCategory === '會勘') {
                 let parts = [];
-                if (wd.inspResolutionHtml) parts.push(sanitizeRichHtml(wd.inspResolutionHtml));
-                if (wd.inspDetailHtml) parts.push(sanitizeRichHtml(wd.inspDetailHtml));
-                if (parts.length === 0 && wd.inspDate) parts.push(`已於${escapeHtml(formatRocDateToChinese(wd.inspDate))}辦理會勘。`);
-                if (wd.inspRecommendClose) {
-                    parts.push(`<strong style="color:#dc2626;font-weight:bold;">(建請解列)</strong>`);
+                let extractedDocNo = '';
+                const knownDocNo = wd.inspDocNo || (parentCase && getCaseAssignees(parentCase).length <= 1 ? (parentCase.workData?.inspDocNo || '') : '');
+
+                if (wd.inspResolutionHtml) {
+                    const parsedRes = extractTrailingDocNoFromHtml(sanitizeRichHtml(wd.inspResolutionHtml), knownDocNo);
+                    if (parsedRes.bodyHtml) parts.push(parsedRes.bodyHtml);
+                    if (parsedRes.docNo) extractedDocNo = parsedRes.docNo;
                 }
-                if (wd.inspDocNo && String(wd.inspDocNo).trim() !== '') {
-                    parts.push(escapeHtml(String(wd.inspDocNo).trim()));
+                if (wd.inspDetailHtml) {
+                    const parsedDetail = extractTrailingDocNoFromHtml(sanitizeRichHtml(wd.inspDetailHtml), knownDocNo);
+                    if (parsedDetail.bodyHtml) parts.push(parsedDetail.bodyHtml);
+                    if (!extractedDocNo && parsedDetail.docNo) extractedDocNo = parsedDetail.docNo;
                 }
+                if (parts.length === 0 && wd.inspDate) {
+                    parts.push(`已於${escapeHtml(formatRocDateToChinese(wd.inspDate))}辦理會勘。`);
+                }
+
+                const finalDocNo = (knownDocNo && String(knownDocNo).trim() !== '')
+                    ? String(knownDocNo).trim().replace(/^[（(]+|[）)]+$/g, '')
+                    : extractedDocNo;
+                const footerLines = buildInspectionFooterLines(recClose, finalDocNo);
+                parts.push(...footerLines);
+
                 return parts.join('<br>') || '<span class="text-slate-400 italic">尚未填寫會勘內容</span>';
             }
             if (a.workCategory === '函轉') {
                 const header = (wd.transDate || wd.transUnit || wd.transDocNo)
                     ? `本案於${escapeHtml(wd.transDate || '')}以${escapeHtml(wd.transDocNo || '')}函轉${escapeHtml(wd.transUnit || '')}辦理。`
                     : '';
-                return [header, sanitizeRichHtml(wd.transReasonHtml || '')].filter(Boolean).join('<br>') || '<span class="text-slate-400 italic">尚未填寫函轉內容</span>';
+                const parts = [header, stripFooterTagsFromHtml(sanitizeRichHtml(wd.transReasonHtml || ''))].filter(Boolean);
+                if (recClose) parts.push(`<strong style="color:#dc2626;font-weight:bold;">(建請解列)</strong>`);
+                return parts.join('<br>') || '<span class="text-slate-400 italic">尚未填寫函轉內容</span>';
             }
             if (a.workCategory === '議會') {
                 const docText = wd.councilDocNo ? `發文文號：${escapeHtml(wd.councilDocNo)}。` : '';
                 if (wd.councilFollowupType === '無應辦事項') {
-                    return `${docText}無應辦事項。`;
+                    return recClose ? `${docText}無應辦事項。<br><strong style="color:#dc2626;font-weight:bold;">(建請解列)</strong>` : `${docText}無應辦事項。`;
                 }
-                return [docText, sanitizeRichHtml(wd.councilDetailHtml || '')].filter(Boolean).join('<br>') || '<span class="text-slate-400 italic">尚未填寫議會辦理內容</span>';
+                const parts = [docText, stripFooterTagsFromHtml(sanitizeRichHtml(wd.councilDetailHtml || ''))].filter(Boolean);
+                if (recClose) parts.push(`<strong style="color:#dc2626;font-weight:bold;">(建請解列)</strong>`);
+                return parts.join('<br>') || '<span class="text-slate-400 italic">尚未填寫議會辦理內容</span>';
             }
-            return '<span class="text-slate-400 italic">尚未分類與填報</span>';
+            return recClose ? `<strong style="color:#dc2626;font-weight:bold;">(建請解列)</strong>` : '<span class="text-slate-400 italic">尚未分類與填報</span>';
         }
 
         function buildCaseWorkHtml(c) {
             const assignees = getCaseAssignees(c);
             if (assignees.length <= 1) {
-                return buildSingleAssigneeWorkHtml(assignees[0] || c);
+                return buildSingleAssigneeWorkHtml(assignees[0] || c, c);
             }
             return assignees.map(a => {
                 return `<div class="mb-1.5 last:mb-0 pb-1.5 last:pb-0 border-b last:border-b-0 border-slate-100">
-                    <span class="font-bold text-indigo-800">【${escapeHtml(a.dept)}・${escapeHtml(a.section)}（${escapeHtml(a.handlerName)}）】</span><br>${buildSingleAssigneeWorkHtml(a)}
+                    <span class="font-bold text-indigo-800">【${escapeHtml(a.dept)}・${escapeHtml(a.section)}（${escapeHtml(a.handlerName)}）】</span><br>${buildSingleAssigneeWorkHtml(a, c)}
                 </div>`;
             }).join('');
         }
@@ -4298,6 +4430,7 @@ R-1150604-0234</td>
             saveLocalData();
             closeBatchReviewModal();
             clearSelectedCases();
+            renderOfficialSummaryPreview();
             showToast(`已完成 ${processed} 筆案件之${batchReviewMode === 'APPROVE' ? '批量審查通過' : '批量退回'}作業！`);
         }
 
@@ -4545,6 +4678,7 @@ R-1150604-0234</td>
             saveLocalData();
             closeCaseFormModal();
             renderCasesTable();
+            renderOfficialSummaryPreview();
         }
 
         function deleteCase(caseId) {
@@ -4563,6 +4697,7 @@ R-1150604-0234</td>
                             if (window.cloudStore) window.cloudStore.removeCase(caseId);
                             saveLocalData();
                             renderCasesTable();
+                            renderOfficialSummaryPreview();
                             showToast(`已刪除列管案件「${removed.controlNo}」`);
                         }
                     }
@@ -4601,20 +4736,44 @@ R-1150604-0234</td>
             const d2 = formatRocDateToChinese(dispatchDateVal) || '　　';
             const d3 = formatRocDateToChinese(completionDateVal) || '　　';
 
+            const parsedCurrent = extractTrailingDocNoFromHtml(editor.innerHTML || '');
+            const cleanBodyHtml = parsedCurrent.bodyHtml;
+
             // 保留使用者已填寫在「會勘決議為...，已於」之間的內容
             let middleHtml = '□□□□□□';
             if (!forceReset) {
-                const currentHtml = editor.innerHTML || '';
-                const match = currentHtml.match(/會勘決議為([\s\S]*?)，已於/);
+                const match = cleanBodyHtml.match(/會勘決議為([\s\S]*?)，已於/);
                 if (match && match[1] && match[1].trim() !== '') {
                     middleHtml = match[1];
-                } else if (editor.textContent.trim() !== '' && !currentHtml.includes('會勘決議為')) {
-                    // 若原本已有非公式文字，保留為中間決議內容
-                    middleHtml = currentHtml;
+                } else if (editor.textContent.trim() !== '' && !cleanBodyHtml.includes('會勘決議為')) {
+                    middleHtml = cleanBodyHtml;
                 }
             }
 
             editor.innerHTML = `本案已於${escapeHtml(d1)}辦理會勘，會勘決議為${middleHtml}，已於${escapeHtml(d2)}派工，於${escapeHtml(d3)}完工。`;
+            syncResolutionEditorFooterLines();
+        }
+
+        // 即時將「(建請解列)」與「(會勘紀錄文號)」以獨立不可誤改頁尾區塊同步顯示在決議事項編輯框末行
+        function syncResolutionEditorFooterLines() {
+            const editor = document.getElementById('inspResolutionEditor');
+            if (!editor) return;
+
+            // 先移除舊的自動頁尾區塊（避免輸入文號時逐字重複疊加）
+            editor.querySelectorAll('[data-auto-footer="1"]').forEach(el => el.remove());
+
+            const rawDocNo = document.getElementById('inspDocNo')?.value.trim() || '';
+            const recChecked = Boolean(document.getElementById('inspRecommendCloseCheckbox')?.checked);
+            const footerLines = buildInspectionFooterLines(recChecked, rawDocNo);
+
+            if (footerLines.length > 0) {
+                const footerDiv = document.createElement('div');
+                footerDiv.setAttribute('data-auto-footer', '1');
+                footerDiv.setAttribute('contenteditable', 'false');
+                footerDiv.className = 'mt-1 select-none';
+                footerDiv.innerHTML = footerLines.join('<br>');
+                editor.appendChild(footerDiv);
+            }
         }
 
         // 控管股長、科長/技正「建請解列」勾選框啟用條件
@@ -4640,6 +4799,7 @@ R-1150604-0234</td>
             } else if (!conditionMet) {
                 cb.checked = false;
                 cb.disabled = true;
+                syncResolutionEditorFooterLines();
                 hint.textContent = '需選擇「無須派工」或填報「實際完工時間」後方可勾選';
             } else {
                 cb.disabled = false;
@@ -4760,14 +4920,24 @@ R-1150604-0234</td>
             onWorkCategoryChange();
 
             document.getElementById('inspDate').value = wd.inspDate || '';
-            document.getElementById('inspDocNo').value = wd.inspDocNo || '';
-            document.getElementById('inspResolutionEditor').innerHTML = sanitizeRichHtml(wd.inspResolutionHtml || '');
+            const knownInitDocNo = wd.inspDocNo || (assignees.length <= 1 ? (c.workData?.inspDocNo || '') : '');
+            const parsedResInit = extractTrailingDocNoFromHtml(sanitizeRichHtml(wd.inspResolutionHtml || ''), knownInitDocNo);
+            const parsedDetailInit = extractTrailingDocNoFromHtml(sanitizeRichHtml(wd.inspDetailHtml || ''), knownInitDocNo);
+            const resolvedInitDocNo = (knownInitDocNo && String(knownInitDocNo).trim() !== '')
+                ? String(knownInitDocNo).trim().replace(/^[（(]+|[）)]+$/g, '')
+                : (parsedResInit.docNo || parsedDetailInit.docNo || '');
+
+            document.getElementById('inspDocNo').value = resolvedInitDocNo;
+            document.getElementById('inspResolutionEditor').innerHTML = parsedResInit.bodyHtml;
             document.getElementById('inspNeedDispatch').value = wd.inspNeedDispatch || '否';
             onNeedDispatchChange();
             document.getElementById('inspDispatchDate').value = wd.inspDispatchDate || '';
             document.getElementById('inspCompletionDate').value = wd.inspCompletionDate || '';
-            document.getElementById('inspRecommendCloseCheckbox').checked = Boolean(wd.inspRecommendClose);
-            document.getElementById('inspDetailEditor').innerHTML = sanitizeRichHtml(wd.inspDetailHtml || '');
+            document.getElementById('inspRecommendCloseCheckbox').checked = isAssigneeRecommendClose(curA, c);
+            document.getElementById('inspDetailEditor').innerHTML = parsedDetailInit.bodyHtml;
+            if (curA.workCategory === '會勘') {
+                syncResolutionEditorFooterLines();
+            }
 
             document.getElementById('transDate').value = wd.transDate || '';
             document.getElementById('transDocNo').value = wd.transDocNo || '';
@@ -4875,14 +5045,15 @@ R-1150604-0234</td>
 
                 if (cat === '會勘') {
                     const inspDate = document.getElementById('inspDate').value.trim();
-                    const inspDocNo = document.getElementById('inspDocNo').value.trim();
+                    const inspDocNo = document.getElementById('inspDocNo').value.trim().replace(/^[（(]+|[）)]+$/g, '');
                     const inspResEl = document.getElementById('inspResolutionEditor');
-                    const inspResolutionText = inspResEl.textContent.trim();
-                    const inspResolutionHtml = sanitizeRichHtml(inspResEl.innerHTML.trim());
+                    const parsedResSave = extractTrailingDocNoFromHtml(sanitizeRichHtml(inspResEl.innerHTML.trim()), inspDocNo);
+                    const inspResolutionHtml = parsedResSave.bodyHtml;
+                    const inspResolutionText = inspResolutionHtml.replace(/<[^>]*>/g, '').trim();
                     const inspNeedDispatch = document.getElementById('inspNeedDispatch').value;
-                    const inspDispatchDate = document.getElementById('inspDispatchDate').value.trim();
-                    const inspCompletionDate = document.getElementById('inspCompletionDate').value.trim();
-                    const inspDetailHtml = sanitizeRichHtml(document.getElementById('inspDetailEditor').innerHTML.trim());
+                    const inspDispatchDate = inspNeedDispatch === '是' ? document.getElementById('inspDispatchDate').value.trim() : '';
+                    const inspCompletionDate = inspNeedDispatch === '是' ? document.getElementById('inspCompletionDate').value.trim() : '';
+                    const inspDetailHtml = extractTrailingDocNoFromHtml(sanitizeRichHtml(document.getElementById('inspDetailEditor').innerHTML.trim()), inspDocNo).bodyHtml;
                     const cbRecommend = document.getElementById('inspRecommendCloseCheckbox');
                     const canRecommend = ['CHIEF', 'DIRECTOR', 'ADMIN'].includes(role) && (inspNeedDispatch === '否' || inspCompletionDate !== '');
                     const inspRecommendClose = canRecommend ? Boolean(cbRecommend?.checked) : Boolean(curA.workData?.inspRecommendClose && (inspNeedDispatch === '否' || inspCompletionDate !== ''));
@@ -4905,6 +5076,7 @@ R-1150604-0234</td>
                         inspRecommendClose,
                         inspDetailHtml
                     };
+                    c.workData = { ...(c.workData || {}), ...curA.workData };
                 } else if (cat === '函轉') {
                     const transDate = document.getElementById('transDate').value.trim();
                     const transDocNo = document.getElementById('transDocNo').value.trim();
@@ -4936,6 +5108,9 @@ R-1150604-0234</td>
                     curA.workData = { councilDocNo, councilFollowupType, councilDetailHtml };
                 }
             }
+            syncCaseMasterFromAssignees(c);
+            c.updatedAt = Date.now();
+            if (window.markCaseLocalMutated) window.markCaseLocalMutated(c.id);
 
             if (['SECRETARIAT', 'ADMIN'].includes(role)) {
                 c.researchOpinion = document.getElementById('wfResearchOpinion').value.trim();
@@ -4988,6 +5163,7 @@ R-1150604-0234</td>
                 saveLocalData();
                 closeWorkflowModal();
                 renderCasesTable();
+                renderOfficialSummaryPreview();
                 showToast(`已退回至「${STAGE_INFO[returnedTargetStage].label}」`);
                 return;
             }
@@ -4996,13 +5172,13 @@ R-1150604-0234</td>
                 if (['EXECUTIVE', 'ADMIN'].includes(role) && c.stage === 'STAGE_EXECUTIVE') {
                     const decision = document.getElementById('wfChairDecisionSelect').value;
                     if (decision === '其他') {
-                        const otherText = document.getElementById('wfChairOtherText').value.trim();
-                        if (otherText) c.lastChairDecision = otherText;
-                    } else if (decision) {
+                        c.lastChairDecision = document.getElementById('wfChairOtherText').value.trim();
+                    } else {
                         c.lastChairDecision = decision;
                     }
                 }
                 syncCaseMasterFromAssignees(c);
+                c.updatedAt = Date.now();
                 c.history.unshift({
                     time: TODAY_STR,
                     actor: `${currentUser.name} (${ROLE_LABELS[role]})`,
@@ -5013,7 +5189,8 @@ R-1150604-0234</td>
                 saveLocalData();
                 closeWorkflowModal();
                 renderCasesTable();
-                showToast('已暫存目前內容！');
+                renderOfficialSummaryPreview();
+                showToast('已暫存目前內容，列管表與彙整表已同步更新！');
                 return;
             }
 
@@ -5106,7 +5283,8 @@ R-1150604-0234</td>
                 saveLocalData();
                 closeWorkflowModal();
                 renderCasesTable();
-                showToast('已成功送出至下一階段！');
+                renderOfficialSummaryPreview();
+                showToast('已成功送出至下一階段，列管表與彙整表已同步更新！');
             }
         }
 
@@ -5123,9 +5301,14 @@ R-1150604-0234</td>
             const completionDates = [];
             assignees.forEach(a => {
                 const wd = a.workData || {};
-                if (a.workCategory === '會勘' && wd.inspNeedDispatch === '是') {
-                    if (wd.inspDispatchDate) dispatchDates.push(escapeHtml(wd.inspDispatchDate.replace(/\./g, '/')));
-                    if (wd.inspCompletionDate) completionDates.push(escapeHtml(wd.inspCompletionDate.replace(/\./g, '/')));
+                if (a.workCategory === '會勘') {
+                    if (wd.inspNeedDispatch === '否') {
+                        dispatchDates.push('無須派工');
+                        completionDates.push('無須派工');
+                    } else if (wd.inspNeedDispatch === '是') {
+                        if (wd.inspDispatchDate) dispatchDates.push(escapeHtml(wd.inspDispatchDate.replace(/\./g, '/')));
+                        if (wd.inspCompletionDate) completionDates.push(escapeHtml(wd.inspCompletionDate.replace(/\./g, '/')));
+                    }
                 }
             });
             return {
@@ -5146,9 +5329,26 @@ R-1150604-0234</td>
         function buildOfficialSummaryTableHtml(forExport = false) {
             const meetingDate = document.getElementById('summaryMeetingDateInput')?.value || '115年12月30日';
             const deptFilter = document.getElementById('summaryDeptFilter')?.value || '';
-            const targetCases = cases.filter(c => c.stage !== 'CLOSED' && (!deptFilter || getCaseAssignees(c).some(a => a.dept === deptFilter)));
+            const kwFilter = (!forExport && document.getElementById('summaryKeywordInput')?.value)
+                ? document.getElementById('summaryKeywordInput').value.trim().toLowerCase()
+                : '';
+            const onlyRecClose = !forExport && Boolean(document.getElementById('summaryOnlyRecommendClose')?.checked);
+
+            const targetCases = cases.filter(c => {
+                if (c.stage === 'CLOSED') return false;
+                if (deptFilter && !getCaseAssignees(c).some(a => a.dept === deptFilter)) return false;
+                if (onlyRecClose && !isCaseRecommendClose(c)) return false;
+                if (kwFilter) {
+                    const assigneesText = getCaseAssignees(c).map(a => `${a.dept} ${a.section} ${a.handlerName} ${a.chiefName}`).join(' ');
+                    const recText = isCaseRecommendClose(c) ? '建請解列' : '';
+                    const hay = `${c.controlNo || ''} ${c.councilor || ''} ${c.topic || ''} ${assigneesText} ${recText}`.toLowerCase();
+                    if (!hay.includes(kwFilter)) return false;
+                }
+                return true;
+            });
 
             const rowsHtml = targetCases.map((c, idx) => {
+                syncCaseMasterFromAssignees(c);
                 const { dispatchDate, completionDate } = getCaseDispatchDatesForSummary(c);
                 const workHtml = buildCaseWorkHtml(c)
                     .replace(/<b\b[^>]*>/gi, '<strong style="color:#ff0000;font-weight:bold;">')
@@ -5232,8 +5432,8 @@ R-1150604-0234</td>
         }
 
         function exportOfficialSummaryExcel() {
-            if (!currentUser || !['ADMIN', 'SECRETARIAT', 'EXECUTIVE'].includes(currentUser.role)) {
-                showToast('僅限系統管理員、秘書室與局一層可匯出彙整表！', 'warning');
+            if (!currentUser || !['ADMIN', 'SECRETARIAT', 'EXECUTIVE', 'DIRECTOR', 'COORDINATOR', 'CHIEF'].includes(currentUser.role)) {
+                showToast('您目前的權限無法匯出彙整表！', 'warning');
                 return;
             }
             const tableHtml = buildOfficialSummaryTableHtml(true);
@@ -5368,7 +5568,17 @@ R-1150604-0234</td>
             const existing = row.controlNo ? cases.find(c => c.controlNo === row.controlNo) : null;
             const resolvedCategory = row.category || existing?.assignees?.[0]?.workCategory || existing?.workCategory || '會勘';
             const hasRecClose = row.workHtml && row.workHtml.includes('(建請解列)');
-            const cleanWorkHtml = row.workHtml ? row.workHtml.replace(/<br\s*\/?>\s*<strong[^>]*>\(建請解列\)<\/strong>/gi, '').replace(/\(建請解列\)/g, '').trim() : '';
+            const cleanWorkHtml = row.workHtml
+                ? row.workHtml
+                    .replace(/<br\s*\/?>\s*<(?:strong|b)[^>]*>\s*\(建請解列\)\s*<\/(?:strong|b)>/gi, '')
+                    .replace(/<(?:strong|b)[^>]*>\s*\(建請解列\)\s*<\/(?:strong|b)>/gi, '')
+                    .replace(/\(建請解列\)/g, '')
+                    .trim()
+                : '';
+
+            const isNoDispatchText = v => /^無[須需]派工$/.test(String(v || '').trim());
+            const cleanDispatchDate = isNoDispatchText(row.dispatchDate) ? '' : (row.dispatchDate || '');
+            const cleanCompletionDate = isNoDispatchText(row.completionDate) ? '' : (row.completionDate || '');
 
             const workData = resolvedCategory === '函轉'
                 ? { transDate: row.assignDate, transDocNo: '', transUnit: '', transReasonHtml: cleanWorkHtml }
@@ -5378,9 +5588,9 @@ R-1150604-0234</td>
                         inspDate: row.assignDate,
                         inspDocNo: '',
                         inspResolutionHtml: cleanWorkHtml,
-                        inspNeedDispatch: row.dispatchDate ? '是' : '否',
-                        inspDispatchDate: row.dispatchDate,
-                        inspCompletionDate: row.completionDate,
+                        inspNeedDispatch: cleanDispatchDate ? '是' : '否',
+                        inspDispatchDate: cleanDispatchDate,
+                        inspCompletionDate: cleanCompletionDate,
                         inspRecommendClose: hasRecClose,
                         inspDetailHtml: ''
                     };
@@ -5541,9 +5751,10 @@ R-1150604-0234</td>
 
             const isAdmin = currentUser.role === 'ADMIN';
             const isSecOrAdmin = ['ADMIN', 'SECRETARIAT'].includes(currentUser.role);
-            const canExportSummary = ['ADMIN', 'SECRETARIAT', 'EXECUTIVE'].includes(currentUser.role);
+            const canViewSummary = ['ADMIN', 'SECRETARIAT', 'EXECUTIVE', 'DIRECTOR', 'COORDINATOR', 'CHIEF'].includes(currentUser.role);
+            const canExportSummary = canViewSummary;
 
-            document.getElementById('tab-summary').classList.toggle('hidden', !canExportSummary);
+            document.getElementById('tab-summary').classList.toggle('hidden', !canViewSummary);
             const adminTabBtn = document.getElementById('tab-admin');
             adminTabBtn.classList.remove('hidden');
             adminTabBtn.innerHTML = isAdmin
@@ -5552,14 +5763,19 @@ R-1150604-0234</td>
             document.getElementById('btnImportExcel').classList.toggle('hidden', !isSecOrAdmin);
             document.getElementById('btnAddCase').classList.toggle('hidden', !isSecOrAdmin);
             document.getElementById('btnExportSummaryMain').classList.toggle('hidden', !canExportSummary);
+            const summaryExportBtn = document.querySelector('#summaryPreviewSectionView button[onclick="exportOfficialSummaryExcel()"]');
+            if (summaryExportBtn) summaryExportBtn.classList.toggle('hidden', !canExportSummary);
 
+            // 科室下拉篩選權限鎖定
             const filterDept = document.getElementById('filterDept');
-            if (['ADMIN', 'SECRETARIAT', 'EXECUTIVE'].includes(currentUser.role)) {
-                filterDept.disabled = false;
-                filterDept.value = '';
-            } else {
-                filterDept.value = currentUser.dept;
-                filterDept.disabled = true;
+            if (filterDept) {
+                if (['ADMIN', 'SECRETARIAT', 'EXECUTIVE'].includes(currentUser.role)) {
+                    filterDept.disabled = false;
+                    filterDept.value = '';
+                } else {
+                    filterDept.value = currentUser.dept;
+                    filterDept.disabled = true;
+                }
             }
 
             switchMainTab('active');
