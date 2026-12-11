@@ -250,7 +250,6 @@
         }
 
         /* ==================== 台灣重要節日 + 聖誕節 + 跨年風格 ==================== */
-        /* 1. 農曆春節：喜慶正紅 + 富貴金 */
         [data-theme="fest-cny"] {
             --bg-body: #fff1f2;
             --bg-surface: #ffffff;
@@ -269,7 +268,6 @@
             --accent-badge: #f59e0b;
         }
 
-        /* 2. 元宵節：花燈紫紅 + 璀璨燈籠金 */
         [data-theme="fest-lantern"] {
             --bg-body: #fdf4ff;
             --bg-surface: #ffffff;
@@ -288,7 +286,6 @@
             --accent-badge: #f59e0b;
         }
 
-        /* 3. 端午節：艾草粽葉綠 + 雄黃琥珀 */
         [data-theme="fest-dragonboat"] {
             --bg-body: #ecfdf5;
             --bg-surface: #ffffff;
@@ -307,7 +304,6 @@
             --accent-badge: #eab308;
         }
 
-        /* 4. 中秋節：夜空靛藍 + 滿月金黃 */
         [data-theme="fest-midautumn"] {
             --bg-body: #eef2ff;
             --bg-surface: #ffffff;
@@ -326,7 +322,6 @@
             --accent-badge: #facc15;
         }
 
-        /* 5. 雙十國慶：青天白日滿地紅 */
         [data-theme="fest-national"] {
             --bg-body: #eff6ff;
             --bg-surface: #ffffff;
@@ -345,7 +340,6 @@
             --accent-badge: #ef4444;
         }
 
-        /* 6. 聖誕節：聖誕紅 + 聖誕松綠 */
         [data-theme="fest-christmas"] {
             --bg-body: #f0fdf4;
             --bg-surface: #ffffff;
@@ -364,7 +358,6 @@
             --accent-badge: #ef4444;
         }
 
-        /* 7. 跨年/元旦：璀璨黑金煙火 */
         [data-theme="fest-newyear"] {
             --bg-body: #f4f4f5;
             --bg-surface: #ffffff;
@@ -659,7 +652,7 @@
 
                 <!-- 右側主題配色切換器 + 登入者資訊與登出 -->
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <!-- 主題配色選擇器 (12種風格自由切換) -->
+                    <!-- 主題配色選擇器 (20種風格自由切換) -->
                     <div class="flex items-center gap-1.5 bg-black/25 px-2.5 py-1.5 rounded-xl border border-white/20">
                         <i class="fa-solid fa-palette text-amber-300 text-xs"></i>
                         <select id="mainThemeSelect" onchange="changeAppTheme(this.value)" title="自由切換系統配色風格" class="bg-transparent text-white text-xs font-bold outline-none cursor-pointer pr-1">
@@ -932,12 +925,12 @@
                 <div class="bg-white p-4 rounded-2xl border border-purple-200 shadow-sm space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                            <h2 id="adminSectionTitle" class="text-base font-bold text-slate-800 flex items-center gap-2">
                                 <i class="fa-solid fa-users-gear text-purple-600"></i> 系統帳號、密碼與多股別組織權限管理
                             </h2>
-                            <p class="text-xs text-slate-500 mt-0.5">承辦人支援設定多個所屬股別，系統將自動分別對應各股股長進行審查。</p>
+                            <p id="adminSectionSubtitle" class="text-xs text-slate-500 mt-0.5">承辦人支援設定多個所屬股別，系統將自動分別對應各股股長進行審查。</p>
                         </div>
-                        <button onclick="openUserFormModal()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                        <button id="btnAddUser" onclick="openUserFormModal()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
                             <i class="fa-solid fa-user-plus"></i> 新增系統帳號
                         </button>
                     </div>
@@ -946,7 +939,7 @@
                     <div id="adminOrgTabsContainer" class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100"></div>
 
                     <!-- 搜尋框 -->
-                    <div class="relative max-w-md">
+                    <div id="adminSearchWrapper" class="relative max-w-md">
                         <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                         <input type="text" id="adminSearchInput" oninput="renderAdminUsersTable()" placeholder="搜尋人員名稱、角色或股別..." class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-xs focus:border-purple-600 outline-none">
                     </div>
@@ -1375,7 +1368,7 @@
                         所屬股別設定 <span id="userFormSectionHint" class="text-[11px] font-normal text-purple-700"></span>
                     </label>
                     <div id="userFormSectionsTags" class="flex flex-wrap gap-1.5 min-h-[28px] items-center"></div>
-                    <div class="flex gap-2">
+                    <div id="userFormSectionInputRow" class="flex gap-2">
                         <input type="text" id="userFormSectionInput" placeholder="輸入股別名稱，例如：號誌股" onkeydown="if(event.key==='Enter'){event.preventDefault();addSectionTag();}" class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 bg-white focus:border-purple-600 outline-none">
                         <button type="button" onclick="addSectionTag()" class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold shrink-0">
                             + 新增股別
@@ -1392,29 +1385,52 @@
         </div>
     </div>
 
+    <!-- ==================== 彈跳視窗 5：通用刪除確認視窗 (取代瀏覽器原生 confirm) ==================== -->
+    <div id="customConfirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-[55]">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="px-5 py-4 bg-rose-700 text-white flex items-center justify-between">
+                <h3 id="customConfirmTitle" class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-triangle-exclamation"></i> 確認刪除操作
+                </h3>
+                <button onclick="closeCustomConfirmModal()" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-5 space-y-4 text-xs">
+                <p id="customConfirmMessage" class="text-slate-700 leading-relaxed font-medium"></p>
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeCustomConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">取消</button>
+                    <button type="button" id="customConfirmActionBtn" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold">確認刪除</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast 訊息提示容器 -->
     <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] space-y-2 pointer-events-none"></div>
 
-    <!-- ==================== 3. Firebase 雲端資料庫預留設定 (API Key 留白) ==================== -->
+    <!-- ==================== 3. Firebase 雲端資料庫連線設定 ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, collection, doc, setDoc, getDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // ★ 預留 Firebase 雲端設定組態（後續申請雲端空間後填入對應金鑰即可自動啟用多人即時同步）
+        // Firebase 雲端設定組態
         const FIREBASE_CONFIG = {
             apiKey: "AIzaSyCF9U1AbqV-3BMin8NgjFlxphH4fOb8F8k",
             authDomain: "parliamentarian-case.firebaseapp.com",
             projectId: "parliamentarian-case",
             storageBucket: "parliamentarian-case.firebasestorage.app",
             messagingSenderId: "416800491551",
-            appId: ""
+            appId: "1:416800491551:web:41e728f826d2ccf1f2ad2a",
+            measurementId: "G-L821YKSJJ1"
         };
 
-        const activeFirebaseConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
-            ? JSON.parse(__firebase_config)
-            : FIREBASE_CONFIG;
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'councilor-case-system';
+        const hasCustomUserConfig = Boolean(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey.trim() !== '');
+        const activeFirebaseConfig = hasCustomUserConfig
+            ? FIREBASE_CONFIG
+            : ((typeof __firebase_config !== 'undefined' && __firebase_config) ? JSON.parse(__firebase_config) : FIREBASE_CONFIG);
+        const appId = hasCustomUserConfig
+            ? 'parliamentarian-case-prod'
+            : (typeof __app_id !== 'undefined' ? __app_id : 'councilor-case-system');
 
         // 暴露雲端同步介面供主程式呼叫
         window.cloudStore = {
@@ -1422,40 +1438,70 @@
             db: null,
             auth: null,
             user: null,
+            authBypassed: false,
+            lastError: '',
             syncCase: async function (caseObj) {
-                if (!this.enabled || !this.user || !this.db) return;
+                if (!this.enabled || !this.db) return;
                 try {
                     const ref = doc(this.db, 'artifacts', appId, 'public', 'data', 'cases', caseObj.id);
                     await setDoc(ref, JSON.parse(JSON.stringify(caseObj)));
                 } catch (err) {
-                    console.error('雲端同步案件失敗:', err);
+                    console.warn('雲端同步案件失敗:', err.code || err.message);
                 }
             },
             removeCase: async function (caseId) {
-                if (!this.enabled || !this.user || !this.db) return;
+                if (!this.enabled || !this.db) return;
                 try {
                     const ref = doc(this.db, 'artifacts', appId, 'public', 'data', 'cases', caseId);
                     await deleteDoc(ref);
                 } catch (err) {
-                    console.error('雲端刪除案件失敗:', err);
+                    console.warn('雲端刪除案件失敗:', err.code || err.message);
                 }
             },
             syncUser: async function (userObj) {
-                if (!this.enabled || !this.user || !this.db) return;
+                if (!this.enabled || !this.db) return;
                 try {
                     const ref = doc(this.db, 'artifacts', appId, 'public', 'data', 'users', userObj.id);
                     await setDoc(ref, JSON.parse(JSON.stringify(userObj)));
                 } catch (err) {
-                    console.error('雲端同步帳號失敗:', err);
+                    console.warn('雲端同步帳號失敗:', err.code || err.message);
                 }
             },
             removeUser: async function (userId) {
-                if (!this.enabled || !this.user || !this.db) return;
+                if (!this.enabled || !this.db) return;
                 try {
                     const ref = doc(this.db, 'artifacts', appId, 'public', 'data', 'users', userId);
                     await deleteDoc(ref);
                 } catch (err) {
-                    console.error('雲端刪除帳號失敗:', err);
+                    console.warn('雲端刪除帳號失敗:', err.code || err.message);
+                }
+            },
+            testConnection: async function () {
+                if (!this.db) {
+                    const reason = this.lastError || 'Firestore 尚未初始化';
+                    if (typeof showToast === 'function') showToast(`雲端未連線：${reason}`, 'warning');
+                    return;
+                }
+                try {
+                    const pingRef = doc(this.db, 'artifacts', appId, 'public', 'data', '_healthcheck', 'ping');
+                    const payload = {
+                        checkedAt: new Date().toISOString(),
+                        uid: this.user ? this.user.uid : 'direct-firestore-client',
+                        projectId: activeFirebaseConfig.projectId
+                    };
+                    await setDoc(pingRef, payload);
+                    const snap = await getDoc(pingRef);
+                    if (snap.exists() && typeof showToast === 'function') {
+                        showToast(`Firebase 雲端資料庫（${activeFirebaseConfig.projectId}）讀寫測試成功！`);
+                    }
+                } catch (err) {
+                    console.warn('雲端讀寫測試失敗:', err.code || err.message);
+                    if (typeof showToast === 'function') {
+                        const hint = this.authBypassed
+                            ? '請至 Firebase Console > Authentication 點擊「開始使用」並開啟「匿名登入」，或將 Firestore 規則設為允許讀寫！'
+                            : '請檢查 Firebase Console > Firestore Database 的「規則（Rules）」是否允許讀寫！';
+                        showToast(`Firestore 權限受限（${err.code || err.message}）：${hint}`, 'warning');
+                    }
                 }
             }
         };
@@ -1463,6 +1509,10 @@
         // 僅在已填入 apiKey 時啟動 Firebase 連線與即時資料監聽
         async function initFirebaseCloudIfConfigured() {
             const badge = document.getElementById('cloudSyncStatusBadge');
+            if (badge) {
+                badge.classList.add('cursor-pointer');
+                badge.onclick = () => window.cloudStore.testConnection();
+            }
             if (!activeFirebaseConfig || !activeFirebaseConfig.apiKey || activeFirebaseConfig.apiKey.trim() === '') {
                 console.info('[系統提示] FIREBASE_CONFIG.apiKey 目前為留白狀態，系統以本機模式運行。');
                 return;
@@ -1472,29 +1522,45 @@
                 const app = initializeApp(activeFirebaseConfig);
                 const auth = getAuth(app);
                 const db = getFirestore(app);
+                window.cloudStore.auth = auth;
+                window.cloudStore.db = db;
 
-                // 優先使用自訂 Token，否則使用匿名登入驗證（遵循 RULE 3）
-                let cred;
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    cred = await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    cred = await signInAnonymously(auth);
+                // 嘗試執行 Firebase 驗證；若專案尚未在 Console 啟用 Authentication，則自動降級為直接連線 Firestore
+                try {
+                    let cred;
+                    if (!hasCustomUserConfig && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        cred = await signInAnonymously(auth);
+                    }
+                    window.cloudStore.user = cred.user;
+                    window.cloudStore.authBypassed = false;
+                } catch (authErr) {
+                    const code = authErr?.code || authErr?.message || '';
+                    if (String(code).includes('configuration-not-found') || String(code).includes('operation-not-allowed') || String(code).includes('admin-restricted')) {
+                        console.info('[Firebase 提示] 專案尚未啟用 Authentication 驗證服務，已自動切換為直接連線 Firestore 模式。');
+                        window.cloudStore.authBypassed = true;
+                    } else {
+                        throw authErr;
+                    }
                 }
 
                 window.cloudStore.enabled = true;
-                window.cloudStore.auth = auth;
-                window.cloudStore.db = db;
-                window.cloudStore.user = cred.user;
+                window.cloudStore.lastError = '';
 
                 if (badge) {
-                    badge.className = 'text-[11px] font-bold bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded-md border border-emerald-700 flex items-center gap-1';
-                    badge.innerHTML = '<i class="fa-solid fa-cloud text-[10px]"></i> 雲端已連線同步';
-                    badge.title = '已成功連線至 Firebase Firestore 雲端資料庫';
+                    badge.className = 'text-[11px] font-bold bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded-md border border-emerald-700 flex items-center gap-1 cursor-pointer';
+                    badge.innerHTML = `<i class="fa-solid fa-cloud text-[10px]"></i> 雲端已連線 (${activeFirebaseConfig.projectId})`;
+                    badge.title = '已連線至 Firebase Firestore（點擊可測試雲端讀寫同步）';
                 }
 
-                // 監聽雲端系統帳號清單（遵循 RULE 1 & RULE 2）
+                // 監聽雲端系統帳號清單
                 const usersCol = collection(db, 'artifacts', appId, 'public', 'data', 'users');
                 onSnapshot(usersCol, (snapshot) => {
+                    if (badge) {
+                        badge.className = 'text-[11px] font-bold bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded-md border border-emerald-700 flex items-center gap-1 cursor-pointer';
+                        badge.innerHTML = `<i class="fa-solid fa-cloud text-[10px]"></i> 雲端已連線 (${activeFirebaseConfig.projectId})`;
+                    }
                     if (!snapshot.empty) {
                         const cloudUsers = [];
                         snapshot.forEach(d => cloudUsers.push(d.data()));
@@ -1502,14 +1568,19 @@
                             window.applyCloudUsers(cloudUsers);
                         }
                     } else if (Array.isArray(window.users)) {
-                        // 若雲端尚無帳號資料，自動將預設帳號初始化寫入雲端
                         window.users.forEach(u => window.cloudStore.syncUser(u));
                     }
                 }, (error) => {
-                    console.error('監聽雲端帳號資料錯誤:', error);
+                    console.warn('監聽雲端帳號資料受限:', error.code || error.message);
+                    window.cloudStore.lastError = error.code || error.message;
+                    if (badge) {
+                        badge.className = 'text-[11px] font-bold bg-amber-950 text-amber-300 px-2 py-0.5 rounded-md border border-amber-700 flex items-center gap-1 cursor-pointer';
+                        badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-[10px]"></i> 請設定Firestore規則';
+                        badge.title = `Firestore 讀取受限 (${error.code})，點擊查看解決方式`;
+                    }
                 });
 
-                // 監聽雲端列管案件清單（遵循 RULE 1 & RULE 2）
+                // 監聽雲端列管案件清單
                 const casesCol = collection(db, 'artifacts', appId, 'public', 'data', 'cases');
                 onSnapshot(casesCol, (snapshot) => {
                     if (!snapshot.empty) {
@@ -1519,18 +1590,20 @@
                             window.applyCloudCases(cloudCases);
                         }
                     } else if (Array.isArray(window.cases)) {
-                        // 若雲端尚無案件資料，自動將預設範例案件初始化寫入雲端
                         window.cases.forEach(c => window.cloudStore.syncCase(c));
                     }
                 }, (error) => {
-                    console.error('監聽雲端案件資料錯誤:', error);
+                    console.warn('監聽雲端案件資料受限:', error.code || error.message);
                 });
 
             } catch (err) {
-                console.error('Firebase 初始化失敗:', err);
+                console.warn('Firebase 初始化異常:', err?.code || err?.message);
+                const errCode = err?.code || err?.message || '未知錯誤';
+                window.cloudStore.lastError = errCode;
                 if (badge) {
-                    badge.className = 'text-[11px] font-bold bg-rose-950 text-rose-300 px-2 py-0.5 rounded-md border border-rose-700 flex items-center gap-1';
+                    badge.className = 'text-[11px] font-bold bg-rose-950 text-rose-300 px-2 py-0.5 rounded-md border border-rose-700 flex items-center gap-1 cursor-pointer';
                     badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-[10px]"></i> 雲端連線異常';
+                    badge.title = `連線錯誤：${errCode}（點擊查看詳細說明）`;
                 }
             }
         }
@@ -1608,11 +1681,35 @@
             }
         }
 
+        // 自訂刪除確認視窗邏輯 (取代原生 confirm)
+        let pendingConfirmCallback = null;
+
+        function openCustomConfirmModal(title, message, onConfirm) {
+            document.getElementById('customConfirmTitle').innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${escapeHtml(title)}`;
+            document.getElementById('customConfirmMessage').textContent = message;
+            pendingConfirmCallback = onConfirm;
+            const modal = document.getElementById('customConfirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCustomConfirmModal() {
+            const modal = document.getElementById('customConfirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingConfirmCallback = null;
+        }
+
+        document.getElementById('customConfirmActionBtn')?.addEventListener('click', function () {
+            if (typeof pendingConfirmCallback === 'function') {
+                pendingConfirmCallback();
+            }
+            closeCustomConfirmModal();
+        });
+
         // 0. 系統配色主題設定：預設主軸 + 十二節氣風格 + 台灣重要節日/聖誕節/跨年風格
         const APP_THEMES = [
-            // 預設主軸
             { id: 'taoyuan-dot', group: '預設主軸', name: '桃園交通局・桃紅智慧藍（平日預設）' },
-            // 十二節氣風格
             { id: 'solar-lichun', group: '十二節氣風格', name: '節氣 01・立春萌芽綠（春意初生）' },
             { id: 'solar-yushui', group: '十二節氣風格', name: '節氣 02・雨水潤澤青（甘霖晴藍）' },
             { id: 'solar-chunfen', group: '十二節氣風格', name: '節氣 03・春分櫻粉霞（百花齊放）' },
@@ -1625,7 +1722,6 @@
             { id: 'solar-shuangjiang', group: '十二節氣風格', name: '節氣 10・霜降暮紫霧（清霜靛紫）' },
             { id: 'solar-lidong', group: '十二節氣風格', name: '節氣 11・立冬松柏墨（沉穩石板）' },
             { id: 'solar-dongzhi', group: '十二節氣風格', name: '節氣 12・冬至暖湯圓紅（歲末溫馨）' },
-            // 台灣重要節日 + 聖誕節 + 跨年風格（到該節日會自動優先切換）
             { id: 'fest-cny', group: '節慶限定（節日自動切換）', name: '🧧 農曆春節・喜慶紅金' },
             { id: 'fest-lantern', group: '節慶限定（節日自動切換）', name: '🏮 元宵佳節・花燈紫金' },
             { id: 'fest-dragonboat', group: '節慶限定（節日自動切換）', name: '🐲 端午佳節・艾草粽香' },
@@ -1642,21 +1738,16 @@
             const gDay = now.getDate();
             const todayKey = `${now.getFullYear()}-${gMonth}-${gDay}`;
 
-            // 1. 國曆固定節日判斷
-            // 跨年 / 元旦 (12/31 ~ 1/2)
             if ((gMonth === 12 && gDay === 31) || (gMonth === 1 && gDay <= 2)) {
                 return { themeId: 'fest-newyear', label: '🎆 跨年元旦快樂', dateKey: todayKey };
             }
-            // 聖誕節 (12/24 ~ 12/25)
             if (gMonth === 12 && (gDay === 24 || gDay === 25)) {
                 return { themeId: 'fest-christmas', label: '🎄 聖誕佳節快樂', dateKey: todayKey };
             }
-            // 雙十國慶 (10/9 ~ 10/11)
             if (gMonth === 10 && gDay >= 9 && gDay <= 11) {
                 return { themeId: 'fest-national', label: '🇹🇼 雙十國慶日', dateKey: todayKey };
             }
 
-            // 2. 農曆台灣重要傳統節日判斷 (透過瀏覽器內建農曆曆法轉換)
             try {
                 const parts = new Intl.DateTimeFormat('en-u-ca-chinese', {
                     month: 'numeric',
@@ -1668,19 +1759,15 @@
                     const lMonth = parseInt(rawLMonth, 10);
                     const lDay = parseInt(rawLDay, 10);
 
-                    // 農曆除夕 (臘月29或30) 與 春節初一 ~ 初五
                     if ((lMonth === 12 && lDay >= 29) || (lMonth === 1 && lDay >= 1 && lDay <= 5)) {
                         return { themeId: 'fest-cny', label: '🧧 農曆春節快樂', dateKey: todayKey };
                     }
-                    // 元宵節 (農曆正月十四 ~ 十六)
                     if (lMonth === 1 && lDay >= 14 && lDay <= 16) {
                         return { themeId: 'fest-lantern', label: '🏮 元宵佳節快樂', dateKey: todayKey };
                     }
-                    // 端午節 (農曆五月初四 ~ 初六)
                     if (lMonth === 5 && lDay >= 4 && lDay <= 6) {
                         return { themeId: 'fest-dragonboat', label: '🐲 端午佳節安康', dateKey: todayKey };
                     }
-                    // 中秋節 (農曆八月十四 ~ 十六)
                     if (lMonth === 8 && lDay >= 14 && lDay <= 16) {
                         return { themeId: 'fest-midautumn', label: '🌕 中秋佳節愉快', dateKey: todayKey };
                     }
@@ -1719,7 +1806,6 @@
                     festBadge.textContent = fest.label;
                     festBadge.classList.remove('hidden');
                 }
-                // 若今日適逢重要節日，且使用者今日尚未手動覆寫，則自動優先切換至該節慶風格
                 if (overrideDate !== fest.dateKey) {
                     changeAppTheme(fest.themeId, false, false);
                     return;
@@ -1747,7 +1833,6 @@
             if (loginSel) loginSel.value = valid;
             if (mainSel) mainSel.value = valid;
 
-            // 同步更新節慶限定小型動態特效
             renderFestivalAnimation(valid);
 
             if (notify && typeof showToast === 'function') {
@@ -1770,7 +1855,6 @@
             overlay.classList.remove('hidden');
             let html = '';
 
-            // 1. 農曆春節：左右兩側鞭炮串 + 紅包/金元寶/春字飄落
             if (themeId === 'fest-cny') {
                 const firecrackerSvg = `
                     <svg width="46" height="128" viewBox="0 0 46 128" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1798,10 +1882,7 @@
                     const size = 14 + (i % 3) * 4;
                     html += `<span style="position:absolute;left:${left}%;top:-30px;font-size:${size}px;animation:festFallSpin ${dur}s linear ${delay}s infinite;">${icons[i % icons.length]}</span>`;
                 }
-            }
-
-            // 2. 元宵佳節：搖曳大紅花燈 + 緩緩升空的天燈
-            else if (themeId === 'fest-lantern') {
+            } else if (themeId === 'fest-lantern') {
                 html += `<div class="fixed top-12 left-4 fest-sway-top text-4xl fest-glow">🏮</div>`;
                 html += `<div class="fixed top-12 right-4 fest-sway-top text-4xl fest-glow" style="animation-delay:1s;">🏮</div>`;
                 const icons = ['🏮', '✨', '🟡', '🔸'];
@@ -1812,10 +1893,7 @@
                     const size = 14 + (i % 3) * 5;
                     html += `<span style="position:absolute;left:${left}%;bottom:-30px;font-size:${size}px;animation:festFloatUp ${dur}s ease-in-out ${delay}s infinite;">${icons[i % icons.length]}</span>`;
                 }
-            }
-
-            // 3. 端午佳節：龍舟與粽子角落徽飾 + 飄落竹葉
-            else if (themeId === 'fest-dragonboat') {
+            } else if (themeId === 'fest-dragonboat') {
                 html += `<div class="fixed bottom-4 left-4 fest-sway-bottom text-3xl drop-shadow-md">🐲</div>`;
                 html += `<div class="fixed bottom-4 right-4 fest-sway-bottom text-3xl drop-shadow-md" style="animation-delay:0.9s;">🫔</div>`;
                 const icons = ['🍃', '🌿', '🫔', '✨'];
@@ -1826,10 +1904,7 @@
                     const size = 14 + (i % 3) * 4;
                     html += `<span style="position:absolute;left:${left}%;top:-30px;font-size:${size}px;animation:festFallSpin ${dur}s linear ${delay}s infinite;">${icons[i % icons.length]}</span>`;
                 }
-            }
-
-            // 4. 中秋佳節：右上角發光滿月 + 飄落桂花與玉兔雲朵
-            else if (themeId === 'fest-midautumn') {
+            } else if (themeId === 'fest-midautumn') {
                 html += `<div class="fixed top-14 right-6 fest-glow text-5xl opacity-90">🌕</div>`;
                 html += `<div class="fixed bottom-4 left-4 fest-sway-bottom text-3xl opacity-85">🐇</div>`;
                 const icons = ['🌼', '✨', '🍂', '⭐'];
@@ -1840,10 +1915,7 @@
                     const size = 13 + (i % 3) * 4;
                     html += `<span style="position:absolute;left:${left}%;top:-30px;font-size:${size}px;animation:festFallSpin ${dur}s linear ${delay}s infinite;">${icons[i % icons.length]}</span>`;
                 }
-            }
-
-            // 5. 雙十國慶：青天白日滿地紅慶典彩帶與星芒
-            else if (themeId === 'fest-national') {
+            } else if (themeId === 'fest-national') {
                 html += `<div class="fixed bottom-4 left-4 fest-sway-bottom text-3xl drop-shadow-md">🇹🇼</div>`;
                 html += `<div class="fixed bottom-4 right-4 fest-sway-bottom text-3xl drop-shadow-md" style="animation-delay:0.7s;">🎉</div>`;
                 const colors = ['#dc2626', '#1d4ed8', '#ffffff', '#facc15'];
@@ -1854,10 +1926,7 @@
                     const bg = colors[i % colors.length];
                     html += `<span style="position:absolute;left:${left}%;top:-20px;width:9px;height:14px;border-radius:2px;background:${bg};border:1px solid rgba(0,0,0,0.12);animation:festFallSpin ${dur}s linear ${delay}s infinite;"></span>`;
                 }
-            }
-
-            // 6. 聖誕佳節：小聖誕樹角落擺設 + 全畫面雪花飄落
-            else if (themeId === 'fest-christmas') {
+            } else if (themeId === 'fest-christmas') {
                 const miniTreeSvg = `
                     <svg width="58" height="74" viewBox="0 0 58 74" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <rect x="24" y="58" width="10" height="12" rx="2" fill="#78350f"/>
@@ -1884,10 +1953,7 @@
                     const size = 12 + (i % 3) * 4;
                     html += `<span style="position:absolute;left:${left}%;top:-25px;font-size:${size}px;color:#38bdf8;text-shadow:0 0 6px #ffffff;animation:festSnowFall ${dur}s linear ${delay}s infinite;">❄</span>`;
                 }
-            }
-
-            // 7. 跨年/元旦：精緻金色幾何煙火角落徽飾 + 僅限左右極邊緣星芒 (完全不遮擋中央編輯區)
-            else if (themeId === 'fest-newyear') {
+            } else if (themeId === 'fest-newyear') {
                 const refinedFireworkSvg = `
                     <svg width="76" height="76" viewBox="0 0 76 76" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <g style="transform-origin:38px 38px;animation:festFireworkBurst 3.6s ease-out infinite;">
@@ -1914,7 +1980,6 @@
                 html += `<div class="fixed bottom-2 left-2 opacity-85">${refinedFireworkSvg}</div>`;
                 html += `<div class="fixed bottom-2 right-2 opacity-85">${refinedFireworkSvg.replace('infinite;', '1.8s infinite;')}</div>`;
 
-                // 僅在螢幕最左側與最右側 2% 邊緣飄落細小金色微光，絕不進入中央文字與編輯區
                 const edgePositions = ['0.6%', '1.5%', '97.8%', '98.8%'];
                 edgePositions.forEach((pos, idx) => {
                     const dur = 6.5 + idx * 1.1;
@@ -2239,7 +2304,7 @@
         ];
         window.cases = cases;
 
-        // 雲端資料接收回呼函式（當填入 Firebase API Key 後自動即時更新畫面）
+        // 雲端資料接收回呼函式
         window.applyCloudUsers = function (cloudUsers) {
             users = cloudUsers;
             window.users = users;
@@ -2268,10 +2333,10 @@
         let selectedCaseIds = new Set();
         let activeWorkflowCaseId = null;
         let activeWorkflowAssigneeIndex = 0;
-        let batchReviewMode = 'APPROVE';      // 'APPROVE' | 'RETURN'
+        let batchReviewMode = 'APPROVE';      // 'APPROVE' | 'RETURN' | 'DELETE_CLOSED'
         let adminOrgFilter = 'ALL';
 
-        // 輔助函式：取得案件所有承辦單位/股別/人員清單（相容舊單一欄位與新多承辦陣列，並寫回 c.assignees）
+        // 輔助函式：取得案件所有承辦單位/股別/人員清單
         function getCaseAssignees(c) {
             if (!c) return [];
             if (!Array.isArray(c.assignees) || c.assignees.length === 0) {
@@ -2289,7 +2354,7 @@
             return c.assignees;
         }
 
-        // 同步更新案件主層級欄位與整體簽核階段（當所有科室皆送至秘書室後期後，整體階段推進至 STAGE_SECRETARIAT）
+        // 同步更新案件主層級欄位與整體簽核階段
         function syncCaseMasterFromAssignees(c) {
             const list = getCaseAssignees(c);
             if (list.length === 0) return;
@@ -2304,7 +2369,6 @@
 
             if (c.stage === 'CLOSED') return;
 
-            // 計算所有承辦單位中最早的簽核階段
             let minOrder = 999;
             let minStage = list[0].stage || 'STAGE_HANDLER';
             list.forEach(a => {
@@ -2333,6 +2397,7 @@
             if (role === 'EXECUTIVE' && c.stage === 'STAGE_EXECUTIVE') return true;
             return false;
         }
+
         // 取得目前使用者可視範圍內的案件清單
         function getVisibleCasesForCurrentUser() {
             if (!currentUser) return [];
@@ -2353,7 +2418,7 @@
             return [];
         }
 
-        // 判斷目前登入者是否可對該案件執行「辦理/審查/退回」操作 (上一階段未送達則不可操作)
+        // 判斷目前登入者是否可對該案件執行「辦理/審查/退回」操作
         function isCaseActionableByCurrentUser(c) {
             if (!currentUser || c.stage === 'CLOSED') return false;
             const role = currentUser.role;
@@ -2363,7 +2428,7 @@
             return getCaseAssignees(c).some(a => isAssigneeActionableByCurrentUser(c, a));
         }
 
-        // 判斷目前登入者是否可勾選該案件（支援審查階段勾選 + 管理員於已結案庫勾選批量刪除）
+        // 判斷目前登入者是否可勾選該案件
         function isCaseCheckableByCurrentUser(c) {
             if (!currentUser) return false;
             if (currentMainTab === 'closed') {
@@ -2399,7 +2464,6 @@
             document.getElementById('summaryPreviewSectionView').classList.toggle('hidden', tab !== 'summary');
             document.getElementById('adminSectionView').classList.toggle('hidden', tab !== 'admin');
 
-            // 依分頁與權限控制頂部右側案件操作工具列顯示
             const actionToolbar = document.getElementById('caseActionToolbar');
             if (actionToolbar) actionToolbar.classList.toggle('hidden', tab === 'admin');
             if (currentUser) {
@@ -2407,7 +2471,6 @@
                 document.getElementById('btnExportSummaryMain')?.classList.toggle('hidden', !canExportSummary || tab === 'summary');
             }
 
-            // 在「已結案庫」隱藏承辦人與審查人員子分頁
             if (currentUser) {
                 document.getElementById('handlerSubTabsBar').classList.toggle('hidden', !(tab === 'active' && currentUser.role === 'HANDLER'));
                 const isReviewer = ['CHIEF', 'COORDINATOR', 'DIRECTOR', 'SECRETARIAT', 'EXECUTIVE'].includes(currentUser.role);
@@ -2582,7 +2645,6 @@
             document.getElementById('statOverdue').textContent = overdueList.length;
             document.getElementById('statClosed').textContent = closedList.length;
 
-            // 更新承辦人子分頁計數
             if (currentUser && currentUser.role === 'HANDLER') {
                 const unsubCount = activeList.filter(c => getUserOwnedAssignees(c).some(a => (a.stage || c.stage) === 'STAGE_HANDLER')).length;
                 const subCount = activeList.length - unsubCount;
@@ -2590,7 +2652,6 @@
                 document.getElementById('badgeHandlerSubmitted').textContent = subCount;
             }
 
-            // 更新審查人員子分頁計數
             if (currentUser && ['CHIEF', 'COORDINATOR', 'DIRECTOR', 'SECRETARIAT', 'EXECUTIVE'].includes(currentUser.role)) {
                 const myOrder = getReviewerStageOrder(currentUser.role);
                 const unrevCount = activeList.filter(c => {
@@ -3230,16 +3291,22 @@
             const idx = cases.findIndex(x => x.id === caseId);
             if (idx > -1) {
                 const target = cases[idx];
-                if (!window.confirm(`確定要刪除列管案件「${target.controlNo || target.id}」嗎？此操作無法復原。`)) {
-                    return;
-                }
-                const removed = cases.splice(idx, 1)[0];
-                selectedCaseIds.delete(caseId);
-                updateBatchActionBar();
-                if (window.cloudStore) window.cloudStore.removeCase(caseId);
-                saveLocalData();
-                renderCasesTable();
-                showToast(`已刪除列管案件「${removed.controlNo}」`);
+                openCustomConfirmModal(
+                    '刪除列管案件確認',
+                    `確定要刪除列管案件「${target.controlNo || target.id}」嗎？刪除後將同步自雲端資料庫移除，且無法復原。`,
+                    () => {
+                        const curIdx = cases.findIndex(x => x.id === caseId);
+                        if (curIdx > -1) {
+                            const removed = cases.splice(curIdx, 1)[0];
+                            selectedCaseIds.delete(caseId);
+                            updateBatchActionBar();
+                            if (window.cloudStore) window.cloudStore.removeCase(caseId);
+                            saveLocalData();
+                            renderCasesTable();
+                            showToast(`已刪除列管案件「${removed.controlNo}」`);
+                        }
+                    }
+                );
             }
         }
 
@@ -3306,7 +3373,6 @@
             activeWorkflowCaseId = caseId;
             const assignees = getCaseAssignees(c);
 
-            // 若未指定分頁索引，優先自動定位到目前登入者負責且可操作的單位
             if (assigneeIdx === null) {
                 const foundIdx = assignees.findIndex(a => isAssigneeActionableByCurrentUser(c, a));
                 if (foundIdx > -1) {
@@ -3329,7 +3395,6 @@
                 ? isCaseActionableByCurrentUser(c)
                 : isAssigneeActionableByCurrentUser(c, curA);
 
-            // 填入標題與基本資料
             document.getElementById('wfModalControlNo').textContent = c.controlNo || '未編列管號';
             const displayStage = c.stage === 'CLOSED' ? 'CLOSED' : (curA.stage || c.stage);
             document.getElementById('wfModalTitle').textContent = `案件辦理與簽核（${STAGE_INFO[displayStage]?.label || ''}）`;
@@ -3340,7 +3405,6 @@
             document.getElementById('wfUnitInfo').textContent = assignees.map(a => `${a.dept}/${a.section}/${a.handlerName}`).join(' ； ');
             document.getElementById('wfTopic').textContent = c.topic;
 
-            // 渲染多承辦單位切換分頁
             const tabsBar = document.getElementById('wfAssigneeTabsBar');
             const tabsList = document.getElementById('wfAssigneeTabsList');
             const stagePill = document.getElementById('wfAssigneeStagePill');
@@ -3362,7 +3426,6 @@
                 tabsBar.classList.add('hidden');
             }
 
-            // 填入該承辦單位的科室辦理情形欄位
             const wd = curA.workData || {};
             document.getElementById('wfWorkCategory').value = curA.workCategory || '';
             onWorkCategoryChange();
@@ -3386,7 +3449,6 @@
             onCouncilFollowupChange();
             document.getElementById('councilDetailEditor').innerHTML = sanitizeRichHtml(wd.councilDetailHtml || '');
 
-            // 研考意見與主席裁示
             document.getElementById('wfResearchOpinion').value = c.researchOpinion || '';
             if (['持續列管', '解除列管'].includes(c.lastChairDecision)) {
                 document.getElementById('wfChairDecisionSelect').value = c.lastChairDecision;
@@ -3400,7 +3462,6 @@
             }
             onChairDecisionChange();
 
-            // 權限鎖定控制
             const canEditDeptWork = actionable && (['HANDLER', 'CHIEF', 'COORDINATOR', 'DIRECTOR'].includes(role) || (role === 'ADMIN' && !['STAGE_SECRETARIAT', 'STAGE_EXECUTIVE'].includes(displayStage)));
             setDeptSectionReadonly(!canEditDeptWork);
             document.getElementById('wfDeptLockBadge').classList.toggle('hidden', !['SECRETARIAT', 'EXECUTIVE'].includes(role));
@@ -4048,7 +4109,7 @@
                 const deptSec = ['HANDLER', 'CHIEF', 'COORDINATOR', 'DIRECTOR'].includes(u.role)
                     ? `${u.dept}${secText ? '・' + secText : ''}`
                     : ROLE_LABELS[u.role];
-                return `<option value="${u.id}">${u.name}（${deptSec} - ${ROLE_LABELS[u.role]}）</option>`;
+                return `<option value="${escapeHtml(u.id)}">${escapeHtml(u.name)}（${escapeHtml(deptSec)} - ${escapeHtml(ROLE_LABELS[u.role])}）</option>`;
             }).join('');
 
             if (prevVal && sortedUsers.some(u => u.id === prevVal)) {
@@ -4109,11 +4170,9 @@
             if (adminSearch) adminSearch.value = '';
             syncSubTabStyles();
 
-            // 切換顯示主畫面
             document.getElementById('loginScreen').classList.add('hidden');
             document.getElementById('mainAppScreen').classList.remove('hidden');
 
-            // 設定頂部導覽列資訊
             document.getElementById('headerSystemDate').textContent = `系統日期：${TODAY_STR}`;
             document.getElementById('currentUserNameDisplay').textContent = currentUser.name;
             document.getElementById('currentUserRoleBadge').textContent = ROLE_LABELS[currentUser.role];
@@ -4133,18 +4192,20 @@
             };
             document.getElementById('headerScopeHint').textContent = scopeMap[currentUser.role] || '';
 
-            // 依權限顯示/隱藏功能按鈕與分頁
             const isAdmin = currentUser.role === 'ADMIN';
             const isSecOrAdmin = ['ADMIN', 'SECRETARIAT'].includes(currentUser.role);
             const canExportSummary = ['ADMIN', 'SECRETARIAT', 'EXECUTIVE'].includes(currentUser.role);
 
             document.getElementById('tab-summary').classList.toggle('hidden', !canExportSummary);
-            document.getElementById('tab-admin').classList.toggle('hidden', !isAdmin);
+            const adminTabBtn = document.getElementById('tab-admin');
+            adminTabBtn.classList.remove('hidden');
+            adminTabBtn.innerHTML = isAdmin
+                ? '<i class="fa-solid fa-users-gear"></i> 帳號與組織權限設定'
+                : '<i class="fa-solid fa-user-gear"></i> 個人帳號與密碼設定';
             document.getElementById('btnImportExcel').classList.toggle('hidden', !isSecOrAdmin);
             document.getElementById('btnAddCase').classList.toggle('hidden', !isSecOrAdmin);
             document.getElementById('btnExportSummaryMain').classList.toggle('hidden', !canExportSummary);
 
-            // 科室下拉篩選權限鎖定
             const filterDept = document.getElementById('filterDept');
             if (['ADMIN', 'SECRETARIAT', 'EXECUTIVE'].includes(currentUser.role)) {
                 filterDept.disabled = false;
@@ -4187,7 +4248,26 @@
 
         function renderAdminOrgTabs() {
             const container = document.getElementById('adminOrgTabsContainer');
+            const searchWrapper = document.getElementById('adminSearchWrapper');
+            const btnAddUser = document.getElementById('btnAddUser');
+            const titleEl = document.getElementById('adminSectionTitle');
+            const subEl = document.getElementById('adminSectionSubtitle');
             if (!container) return;
+
+            const isAdmin = currentUser && currentUser.role === 'ADMIN';
+            container.classList.toggle('hidden', !isAdmin);
+            if (searchWrapper) searchWrapper.classList.toggle('hidden', !isAdmin);
+            if (btnAddUser) btnAddUser.classList.toggle('hidden', !isAdmin);
+
+            if (!isAdmin) {
+                if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-user-gear text-purple-600"></i> 個人帳號與密碼設定';
+                if (subEl) subEl.textContent = '基於資安與權限控管，您僅可檢視及修改個人帳號姓名與登入密碼。';
+                container.innerHTML = '';
+                return;
+            }
+
+            if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-users-gear text-purple-600"></i> 系統帳號、密碼與多股別組織權限管理';
+            if (subEl) subEl.textContent = '承辦人支援設定多個所屬股別，系統將自動分別對應各股股長進行審查。';
 
             const orgTabs = [
                 { key: 'ALL', label: '全部人員', count: users.length },
@@ -4216,23 +4296,26 @@
         function renderAdminUsersTable() {
             const tbody = document.getElementById('adminUsersTbody');
             if (!tbody) return;
+            const isAdmin = currentUser && currentUser.role === 'ADMIN';
             const kw = (document.getElementById('adminSearchInput')?.value || '').trim().toLowerCase();
 
-            const filtered = users.filter(u => {
-                if (adminOrgFilter !== 'ALL') {
-                    if (['ADMIN', 'SECRETARIAT', 'EXECUTIVE'].includes(adminOrgFilter)) {
-                        if (u.role !== adminOrgFilter) return false;
-                    } else if (u.dept !== adminOrgFilter) {
-                        return false;
+            const filtered = !isAdmin
+                ? users.filter(u => currentUser && u.id === currentUser.id)
+                : users.filter(u => {
+                    if (adminOrgFilter !== 'ALL') {
+                        if (['ADMIN', 'SECRETARIAT', 'EXECUTIVE'].includes(adminOrgFilter)) {
+                            if (u.role !== adminOrgFilter) return false;
+                        } else if (u.dept !== adminOrgFilter) {
+                            return false;
+                        }
                     }
-                }
-                if (kw) {
-                    const secText = formatUserSectionsText(u);
-                    const hay = `${u.name} ${ROLE_LABELS[u.role]} ${u.dept} ${secText}`.toLowerCase();
-                    if (!hay.includes(kw)) return false;
-                }
-                return true;
-            });
+                    if (kw) {
+                        const secText = formatUserSectionsText(u);
+                        const hay = `${u.name} ${ROLE_LABELS[u.role]} ${u.dept} ${secText}`.toLowerCase();
+                        if (!hay.includes(kw)) return false;
+                    }
+                    return true;
+                });
 
             if (filtered.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-slate-400">目前此組織分類下尚無人員帳號</td></tr>`;
@@ -4258,7 +4341,7 @@
                         <td class="p-3 font-mono text-slate-600">${escapeHtml(u.password)}</td>
                         <td class="p-3 text-right space-x-1">
                             <button onclick="openUserFormModal('${escapeHtml(u.id)}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-semibold">編輯/改密碼</button>
-                            ${u.id !== 'u1' ? `<button onclick="deleteUserAccount('${escapeHtml(u.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold">刪除</button>` : ''}
+                            ${isAdmin && u.id !== 'u1' ? `<button onclick="deleteUserAccount('${escapeHtml(u.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold">刪除</button>` : ''}
                         </td>
                     </tr>
                 `;
@@ -4266,6 +4349,10 @@
         }
 
         function deleteUserAccount(userId) {
+            if (!currentUser || currentUser.role !== 'ADMIN') {
+                showToast('僅系統管理員可刪除帳號！', 'warning');
+                return;
+            }
             if (userId === 'u1') {
                 showToast('預設系統管理員帳號不可刪除！', 'warning');
                 return;
@@ -4277,16 +4364,22 @@
             const idx = users.findIndex(u => u.id === userId);
             if (idx > -1) {
                 const target = users[idx];
-                if (!window.confirm(`確定要刪除系統帳號「${target.name}」嗎？此操作無法復原。`)) {
-                    return;
-                }
-                const removed = users.splice(idx, 1)[0];
-                if (window.cloudStore) window.cloudStore.removeUser(userId);
-                saveLocalData();
-                initLoginAccountSelector();
-                renderAdminOrgTabs();
-                renderAdminUsersTable();
-                showToast(`已刪除帳號「${removed.name}」`);
+                openCustomConfirmModal(
+                    '刪除系統帳號確認',
+                    `確定要刪除系統帳號「${target.name}」嗎？刪除後將同步自雲端資料庫移除，且無法復原。`,
+                    () => {
+                        const curIdx = users.findIndex(u => u.id === userId);
+                        if (curIdx > -1) {
+                            const removed = users.splice(curIdx, 1)[0];
+                            if (window.cloudStore) window.cloudStore.removeUser(userId);
+                            saveLocalData();
+                            initLoginAccountSelector();
+                            renderAdminOrgTabs();
+                            renderAdminUsersTable();
+                            showToast(`已刪除帳號「${removed.name}」`);
+                        }
+                    }
+                );
             }
         }
 
@@ -4294,6 +4387,7 @@
             const tagsContainer = document.getElementById('userFormSectionsTags');
             const dept = document.getElementById('userFormDept')?.value || '交通工程科';
             const role = document.getElementById('userFormRole')?.value || 'HANDLER';
+            const isAdmin = currentUser && currentUser.role === 'ADMIN';
             if (!tagsContainer) return;
 
             if (editingUserSections.length === 0) {
@@ -4302,18 +4396,24 @@
                 tagsContainer.innerHTML = editingUserSections.map((sec, idx) => {
                     const chiefName = role === 'HANDLER' ? getDeptSectionChiefName(dept, sec) : '';
                     const chiefTag = role === 'HANDLER' ? `<span class="text-[10px] text-purple-600 ml-1">(股長:${escapeHtml(chiefName || '未設')})</span>` : '';
+                    const removeBtnHtml = isAdmin
+                        ? `<button type="button" onclick="removeSectionTag(${idx})" class="ml-1 text-purple-600 hover:text-rose-600 font-black" title="移除此股別">&times;</button>`
+                        : '';
                     return `
                         <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-100 text-purple-900 border border-purple-300 text-xs font-bold">
                             <span>${escapeHtml(sec)}${chiefTag}</span>
-                            <button type="button" onclick="removeSectionTag(${idx})" class="ml-1 text-purple-600 hover:text-rose-600 font-black" title="移除此股別">&times;</button>
+                            ${removeBtnHtml}
                         </span>
                     `;
                 }).join('');
             }
 
-            // 渲染同科室既有股別快速點選提示
             const quickContainer = document.getElementById('existingSectionsQuickPick');
             if (quickContainer) {
+                if (!isAdmin) {
+                    quickContainer.innerHTML = '';
+                    return;
+                }
                 const existingSecs = new Set();
                 users.filter(u => u.dept === dept).forEach(u => getUserSections(u).forEach(s => existingSecs.add(s)));
                 const available = [...existingSecs].filter(s => !editingUserSections.includes(s));
@@ -4381,11 +4481,21 @@
         }
 
         function openUserFormModal(userId = null) {
+            const isAdmin = currentUser && currentUser.role === 'ADMIN';
+            if (!isAdmin) {
+                if (!currentUser) return;
+                userId = currentUser.id;
+            }
             document.getElementById('editUserId').value = userId || '';
             document.getElementById('userFormSectionInput').value = '';
+            document.getElementById('userFormRole').disabled = !isAdmin;
+            document.getElementById('userFormDept').disabled = !isAdmin;
+            const secInputRow = document.getElementById('userFormSectionInputRow');
+            if (secInputRow) secInputRow.classList.toggle('hidden', !isAdmin);
+
             if (userId) {
                 const u = users.find(x => x.id === userId);
-                document.getElementById('userFormModalTitle').innerHTML = `<i class="fa-solid fa-user-pen"></i> 編輯帳號與密碼`;
+                document.getElementById('userFormModalTitle').innerHTML = `<i class="fa-solid fa-user-pen"></i> ${isAdmin ? '編輯帳號與密碼' : '修改個人姓名與密碼'}`;
                 document.getElementById('userFormName').value = u.name;
                 document.getElementById('userFormPassword').value = u.password;
                 document.getElementById('userFormRole').value = u.role;
@@ -4422,28 +4532,38 @@
 
         function saveUserForm(event) {
             event.preventDefault();
-            const editId = document.getElementById('editUserId').value;
+            const isAdmin = currentUser && currentUser.role === 'ADMIN';
+            const editId = isAdmin ? document.getElementById('editUserId').value : (currentUser ? currentUser.id : '');
+            if (!isAdmin && !editId) return;
+
+            const existingTarget = editId ? users.find(x => x.id === editId) : null;
             const name = document.getElementById('userFormName').value.trim();
             const password = document.getElementById('userFormPassword').value.trim();
-            const role = document.getElementById('userFormRole').value;
+            const role = isAdmin ? document.getElementById('userFormRole').value : existingTarget.role;
             const isDeptRole = ['HANDLER', 'CHIEF', 'COORDINATOR', 'DIRECTOR'].includes(role);
-            const dept = isDeptRole ? document.getElementById('userFormDept').value : ROLE_LABELS[role];
+            const dept = isAdmin
+                ? (isDeptRole ? document.getElementById('userFormDept').value : ROLE_LABELS[role])
+                : existingTarget.dept;
 
-            const pendingSec = document.getElementById('userFormSectionInput').value.trim();
-            if (pendingSec && ['HANDLER', 'CHIEF'].includes(role)) {
-                if (role === 'CHIEF' && editingUserSections.length === 0) {
-                    editingUserSections.push(pendingSec);
-                } else if (role === 'HANDLER' && !editingUserSections.includes(pendingSec)) {
-                    editingUserSections.push(pendingSec);
+            if (isAdmin) {
+                const pendingSec = document.getElementById('userFormSectionInput').value.trim();
+                if (pendingSec && ['HANDLER', 'CHIEF'].includes(role)) {
+                    if (role === 'CHIEF' && editingUserSections.length === 0) {
+                        editingUserSections.push(pendingSec);
+                    } else if (role === 'HANDLER' && !editingUserSections.includes(pendingSec)) {
+                        editingUserSections.push(pendingSec);
+                    }
+                }
+
+                if (['HANDLER', 'CHIEF'].includes(role) && editingUserSections.length === 0) {
+                    showToast('承辦人與股長請至少新增一個所屬股別！', 'warning');
+                    return;
                 }
             }
 
-            if (['HANDLER', 'CHIEF'].includes(role) && editingUserSections.length === 0) {
-                showToast('承辦人與股長請至少新增一個所屬股別！', 'warning');
-                return;
-            }
-
-            const sections = ['HANDLER', 'CHIEF'].includes(role) ? [...editingUserSections] : [];
+            const sections = isAdmin
+                ? (['HANDLER', 'CHIEF'].includes(role) ? [...editingUserSections] : [])
+                : [...getUserSections(existingTarget)];
 
             const dup = users.find(u => u.name === name && u.id !== editId);
             if (dup) {
